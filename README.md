@@ -38,8 +38,8 @@ CREATE TABLE Matches (
 - Defined a set of requiremts, entities and relations for the inital project database ✅
 - Create an Entity Relationship Diagram (ERD) for the defined entities and relations ✅
 - Implemented the ERD in SQL DDL code ✅
-- Finalized all relationships using foreign keys between every entity. ❌
-- Identified every instance of a BCNF Violation and Normalized the database ❌
+- Finalized all relationships using foreign keys between every entity. ✅
+- Identified every instance of a BCNF Violation and Normalized the database ✅
 
 Justification for missed sprint goals<br>
 
