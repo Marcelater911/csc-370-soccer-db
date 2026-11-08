@@ -77,7 +77,7 @@ Justification for missed sprint goals<br>
 - add queries that use veiws
 - acid transactions
 - badic security
-- analysisng querey algoritms
+- analysing querey algoritms
 
 ## References
 - Took inspiration from a similar project implementing a [Football League Management System](https://github.com/kaimg/Sports-League-Management-System)
