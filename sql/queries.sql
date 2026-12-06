@@ -1,4 +1,4 @@
--- Phase 4: Advanced SQL Queries & Performance Analysis
+-- Phase 4: Advanced SQL Queries, View Queries & Performance Analysis
 USE soccer_project;
 
 -- 1. DISTINCT & Subquery in FROM: Countries that have at least one historic team (founded before 1900)
@@ -28,13 +28,15 @@ WHERE s.wins > (
 );
 
 -- 4. ANY / ALL: Players who outscored every player on other teams in the same season (the league's top scorer)
-SELECT p.first_name, p.last_name, p.team_id, pss.goals
+SELECT p.first_name, p.last_name, pss.team_id, pss.goals
 FROM PlayerSeasonStats pss
 JOIN Person p ON pss.player_id = p.person_id
-WHERE pss.goals > ALL (
+WHERE pss.goals >= ALL (
     SELECT sub_pss.goals
     FROM PlayerSeasonStats sub_pss
-    WHERE sub_pss.season_id = pss.season_id AND sub_pss.team_id <> pss.team_id
+    WHERE sub_pss.season_id = pss.season_id
+      AND sub_pss.team_id <> pss.team_id
+      AND sub_pss.goals IS NOT NULL
 );
 
 -- 5. GROUP BY + HAVING: Full seasons with a big gap between the most and fewest wins
@@ -64,14 +66,59 @@ LEFT JOIN (
 ) active_st ON t.team_id = active_st.team_id
 WHERE active_st.team_id IS NULL;
 
+-- ============================================================================
+-- Queries Using Existing Views (v_player_ages, v_standings)
+-- ============================================================================
 
+-- View Query 1: Top goalscorers in a season using v_player_ages
+SELECT
+    va.first_name,
+    va.last_name,
+    va.position,
+    va.age,
+    t.name AS team_name,
+    pss.goals,
+    pss.assists
+FROM v_player_ages va
+JOIN PlayerSeasonStats pss ON pss.player_id = va.person_id
+JOIN Teams t ON t.team_id = pss.team_id
+WHERE pss.goals = (
+    SELECT MAX(pss2.goals)
+    FROM PlayerSeasonStats pss2
+    WHERE pss2.season_id = pss.season_id
+)
+ORDER BY pss.goals DESC, va.last_name ASC;
+
+-- View Query 2: Top-ranked teams by computed points (3*W + D) in 2024 seasons using v_standings
+SELECT
+    l.name AS league_name,
+    se.start_year,
+    vs.position,
+    t.name AS team_name,
+    vs.matches_played,
+    vs.wins,
+    vs.draws,
+    vs.losses,
+    vs.goal_difference,
+    vs.points
+FROM v_standings vs
+JOIN Teams t ON t.team_id = vs.team_id
+JOIN Seasons se ON se.season_id = vs.season_id
+JOIN Leagues l ON l.league_id = vs.league_id
+WHERE se.start_year = 2024
+  AND vs.position <= 4
+ORDER BY l.name ASC, vs.position ASC;
+
+-- ============================================================================
+-- Index & EXPLAIN ANALYZE Benchmark
+-- ============================================================================
 -- Step A: Run EXPLAIN ANALYZE on a non-FK column before adding an index
-EXPLAIN ANALYZE 
+EXPLAIN ANALYZE
 SELECT * FROM Standings WHERE wins = 20;
 
 -- Step B: Add an index to a non-FK column (Standings.wins)
 CREATE INDEX idx_standings_wins ON Standings(wins);
 
 -- Step C: Run EXPLAIN ANALYZE again to compare execution cost/plans
-EXPLAIN ANALYZE 
+EXPLAIN ANALYZE
 SELECT * FROM Standings WHERE wins = 20;
