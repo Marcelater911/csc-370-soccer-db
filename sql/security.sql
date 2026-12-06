@@ -66,7 +66,7 @@ FROM 'viewer_user'@'localhost';
 -- Creating a simple view
 
 CREATE OR REPLACE VIEW v_premier_league_teams AS
-SELECT team_id, team_name, league_id
+SELECT team_id, name, league_id
 FROM Teams
 WHERE league_id = 1
 WITH CHECK OPTION;
