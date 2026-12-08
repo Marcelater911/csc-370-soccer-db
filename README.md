@@ -58,11 +58,15 @@ If you skip this step, `seed.sql` still runs without errors, but the `PlayerSeas
 | 2 | `sql/seed.sql` | Loads the data from the CSV files |
 | 3 | `sql/views.sql` | Creates the views (`v_standings`, `v_player_ages`, `v_match_results`) |
 | 4 | `sql/queries.sql` | Runs the example queries and the `EXPLAIN ANALYZE` index comparison |
+| 5 | `sql/security.sql` | Creates roles and users, demonstrates GRANT/REVOKE and inserting/deleting through a view (run as root) |
+| 6 | `sql/transactions.sql` | Demonstrates COMMIT and ROLLBACK (run Part 2 one statement at a time) |
 
 ### 4. Check the data loaded
 The end of `seed.sql` prints row counts. You should see **589** people, **562** players and **574** player season stats. If PlayerSeasonStats shows 0, the `premier_league_2024.csv` path is wrong (see step 3).
 
 ### Notes
+- `security.sql`: to see the permission errors, open a second Workbench connection logged in as `view_user` (password `View123!`).
+- `transactions.sql`: Workbench stops a script at the first error, so run Part 2 one statement at a time (Ctrl+Enter) to reach the `ROLLBACK`.
 - The `Scores` table has no data yet, so `v_match_results` shows no winners.
 - `queries.sql` creates an index (`idx_standings_wins`). Running it a second time without re-running `schema.sql` gives a "duplicate key name" error.
 
@@ -77,11 +81,15 @@ Finished:
 - Real data from the API loaded for all tables except Scores ([seed.sql](sql/seed.sql))
 - Views that calculate derived values instead of storing them: points, matches played and league position (window function), player age, match winner ([views.sql](sql/views.sql))
 - Queries covering subqueries, aggregation, outer joins and index performance with EXPLAIN ANALYZE ([queries.sql](sql/queries.sql))
+- Displaying player performance metrics like top scorers and assists ([queries.sql](sql/queries.sql))
+- Basic security: roles, GRANT/REVOKE and view-based access ([security.sql](sql/security.sql))
+- ACID transactions: COMMIT and ROLLBACK demo ([transactions.sql](sql/transactions.sql))
+- Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md))
 
 To be Implemented:
 
 - Live updates for upcoming matches/fixtures
-- Displaying player performance metrics like top scorers, assists, and penalties.
+
 
 ## Design Implemenation
 We used draw.io to build the Entity Relationship Diagram (ERD), covering all current tables, their relations, cardinalities, and keys. We used the standard ERD entity table and arrow notation instead of Chen-style notation, since it took up less space and let us fit attribute details directly inside each table box. After that we impolemented the entire ERD using SQL DDL commands inside a [schema.sql](sql/schema.sql) file.
@@ -139,6 +147,19 @@ CREATE TABLE Fixtures (
 - basic security
 - analysisng querey algoritms
 - add data dump
+
+## Final sprint 3
+- Queries that use views (`v_player_ages`, `v_standings`) ✅
+- ACID transactions: COMMIT and ROLLBACK demo ([transactions.sql](sql/transactions.sql)) ✅
+- Basic security: roles, GRANT/REVOKE, view-based access ([security.sql](sql/security.sql)) ✅
+- Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md)) ⏳
+- Data dump ⏳
+- Load match scores ❌ (not completed)
+
+Logging and recovery were not implemented, since they are DBMS internals rather than developer tasks (per the instructor's scope clarification).
+
+## Reflections & future work
+(each member's reflection goes here)
 
 ## References
 - Took inspiration from a similar project implementing a [Football League Management System](https://github.com/kaimg/Sports-League-Management-System)
