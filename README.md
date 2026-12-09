@@ -152,14 +152,34 @@ CREATE TABLE Fixtures (
 - Queries that use views (`v_player_ages`, `v_standings`) ✅
 - ACID transactions: COMMIT and ROLLBACK demo ([transactions.sql](sql/transactions.sql)) ✅
 - Basic security: roles, GRANT/REVOKE, view-based access ([security.sql](sql/security.sql)) ✅
-- Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md)) ⏳
+- Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md)) ✅
 - Data dump ⏳
 - Load match scores ❌ (not completed)
 
 Logging and recovery were not implemented, since they are DBMS internals rather than developer tasks (per the instructor's scope clarification).
 
 ## Reflections & future work
-(each member's reflection goes here)
+
+### Kevin Romanin
+- **Competency + current limitation:** A course competency I would build on is Creates views (using the advanced SQL from this course). Our views calculate standings and ages, but nothing location-based. Our database has 196 stadiums and every 2024/25 fixture, but no location data, so it can't answer questions like "how far does each team travel for away games."
+- **Improvement with more time:** Given more time to work on this I would add latitude and longitude to the Stadiums table, use MySQL's built-in location functions to create a view of each team's total away travel distance (using our Fixtures table), then load the results into QGIS or ArcGIS Pro to make a travel map.
+- **Connected course/experience:** I plan to work in GIS, where data usually lives in a database and is analyzed and mapped in tools like QGIS and ArcGIS. I'd build on this with my GIS geography courses (GEOG 228, 322, 319) which cover spatial analysis, and combine that with the database design skills from this course.
+- **How I'd measure it:** The travel distances from the query should match real-world distances for a few stadium pairs, and the map in ArcGIS or QGIS should show every stadium in the right place. For my own growth, I'd finish this as a portfolio project and see if I can build the whole thing (database, query, map) on my own without step-by-step help.
+
+### Jawin Sharma
+- **Competency + current limitation:** A competency I would like to build on is logging and recovery. Our database has around 13 or more tables with lots of data about different aspects of a league with no way of securing or recovering data. In case of a bad query or a mistake from our end, we could loose all the data
+- **Improvement with more time:** I'd really like to build a simple graphic user interface for easier access of our tables since seeing the tables in terminal and mysql workbench is not the most ideal way to view our data. A gui would make it so much easier to navigate through all different kinds of information stored in these tables
+- **Connected course/experience:** I plan to take courses related to machine learning and data science which requires filtering, organizing and cleaning large amounts of data using sql and python.
+- **How I'd measure it:** Train a machine learning model on the data provided in the tables so it can be used to analyze and predict match outcomes based on past performances of teams an players while also providing in depth analysis of past matches
+
+### Marcelo Cedillo
+- **Competency + current limitation:** A competency I would like to improve on is atomicity. Right now, our schema.sql and seed.sql enforce single-row constraints and bulk-load static CSVs, so the database cannot yet safely process live match updates as a single atomic unit. For example, when a match finishes, recording the score in Scores, inserting home/away rows in TeamMatchStatistics, updating wins/losses/draws/goal difference in Standings, and incrementing PlayerSeasonStats all happen as separate operations this means a failure or invalid value midway through leaves standings and player stats out of sync with Scores.
+- **Improvement with more time:** Wrap live match ingestion in a RECORD_MATCH_RESULT stored procedure using explicit transactions paired with AFTER INSERT / AFTER UPDATE triggers.
+- **Connected course/experience:** CSC 375 (Systems Analysis) connects directly here by teaching how to model end-to-end operational workflows, business rules, and failure states before translating them into transactional system requirements.
+- **How I'd measure it:** Project-level checkable sign: I would write an automated SQL test script that intentionally injects a failing step midway through a match update and verify via SELECT that Scores, Standings, and PlayerSeasonStats show zero partial changes, while valid match payloads update all three tables consistently in a single call. For my growth I would like to implement transactional match/event ingestion in a full-stack personal project.
+
+### Abhishek Majumdar
+- (to be added)
 
 ## References
 - Took inspiration from a similar project implementing a [Football League Management System](https://github.com/kaimg/Sports-League-Management-System)
