@@ -124,8 +124,8 @@ CREATE TABLE Fixtures (
 - Defined a set of requiremts, entities and relations for the inital project database ✅
 - Create an Entity Relationship Diagram (ERD) for the defined entities and relations ✅
 - Implemented the ERD in SQL DDL code ✅
-- Finalized all relationships using foreign keys between every entity. ✅ (missed in Sprint 1, completed in Sprint 2)
-- Identified every instance of a BCNF Violation and Normalized the database ✅ (missed in Sprint 1, completed in Sprint 2)
+- Finalized all relationships using foreign keys between every entity. ✅ (missed in Sprint 1, completed in a later sprint)
+- Identified every instance of a BCNF Violation and Normalized the database ✅ (missed in Sprint 1, completed in a later sprint)
 
 Justification for missed sprint goals (both completed in a later sprint)<br>
 
