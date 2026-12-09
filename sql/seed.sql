@@ -24,7 +24,7 @@ INSERT INTO Leagues (name, country_id) VALUES
 
 -- Stadiums: stadium_id is assigned by AUTO_INCREMENT; rows come from data/stadiums.csv.
 -- The path is relative to the directory where mysql is started from, and LOCAL requires local_infile to be enabled.
-LOAD DATA LOCAL INFILE 'absolute path to stadiums.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/stadiums.csv'
 INTO TABLE Stadiums
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -35,7 +35,7 @@ SET capacity = NULLIF(@capacity, '');
 
 -- Teams: team_id is assigned by AUTO_INCREMENT; rows come from data/teams.csv.
 -- league_id and stadium_id are looked up by name.
-LOAD DATA LOCAL INFILE 'absolute path to teams.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/teams.csv'
 INTO TABLE Teams
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -48,7 +48,7 @@ SET league_id        = (SELECT league_id FROM Leagues WHERE name = NULLIF(@leagu
 
 -- Seasons: season_id is assigned by AUTO_INCREMENT; rows come from data/seasons.csv,
 -- currently only 2023/24 and 2024/25. league_id is looked up by league and country name.
-LOAD DATA LOCAL INFILE 'absolute path to seasons.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/seasons.csv'
 INTO TABLE Seasons
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -59,7 +59,7 @@ SET league_id = (SELECT league_id FROM Leagues WHERE name = @league_name);
 
 -- Standings: standing_id is assigned by AUTO_INCREMENT; rows come from data/standings.csv.
 -- season_id is looked up by league name and start year, team_id by team name. Promotion and relegation are all 0 (false) for now.
-LOAD DATA LOCAL INFILE 'absolute path to standings.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/standings.csv'
 INTO TABLE Standings
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -77,7 +77,7 @@ SET season_id = (
 -- Fixtures: regular season 2024/25 matches of all 10 leagues, from data/fixtures.csv.
 -- match_id is the API fixture id (TeamMatchStatistics refers to it), season_id is looked up by league name
 -- and start year, the team and stadium ids by name. Venues not in Stadiums get a NULL stadium_id.
-LOAD DATA LOCAL INFILE 'absolute path to fixtures.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/fixtures.csv'
 INTO TABLE Fixtures
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -95,11 +95,22 @@ SET season_id = (
     stadium_id    = (SELECT stadium_id FROM Stadiums WHERE name = @venue_name),
     match_referee = NULLIF(@referee, '');
 
+-- Scores: one row per match in Fixtures, from data/scores.csv. match_id is the same as API fixture id used in Fixtures.
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/scores.csv'
+INTO TABLE Scores
+CHARACTER SET utf8mb4
+FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 LINES
+(match_id, full_time_home, full_time_away, @half_time_home, @half_time_away)
+SET half_time_home = NULLIF(@half_time_home, ''),
+    half_time_away = NULLIF(@half_time_away, '');
+
 -- TeamMatchStatistics: two rows (home and away) per Premier League match, from data/team_match_statistics.csv.
 -- match_id is the API fixture id, so the Fixtures table must already hold these matches (foreign key),
 -- otherwise LOAD DATA LOCAL skips the rows with only a warning. Only 50 matches for Premier League 2024-25 are included
 -- due to free-tier API rate limits, so not all 380 matches of the season are present.
-LOAD DATA LOCAL INFILE 'absolute path to team_match_statistics.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/team_match_statistics.csv'
 INTO TABLE TeamMatchStatistics
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -131,7 +142,7 @@ CREATE TABLE StagingTeamIds (
     api_team_id int PRIMARY KEY,
     team_name   varchar(50) NOT NULL
 );
-LOAD DATA LOCAL INFILE 'absolute path to premier_league_2024.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/teams/seasons/2024/premier_league_2024.csv'
 INTO TABLE StagingTeamIds
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -150,7 +161,7 @@ CREATE TABLE StagingPerson (
     is_coach      boolean
 );
 -- \N in the CSVs is read as NULL; the country_id column is skipped (nationality comes from person_country_lookup.csv)
-LOAD DATA LOCAL INFILE 'absolute path to Person.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/Person.csv'
 INTO TABLE StagingPerson
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -162,7 +173,7 @@ CREATE TABLE StagingNationality (
     api_person_id int PRIMARY KEY,
     country_name  varchar(50)
 );
-LOAD DATA LOCAL INFILE 'absolute path to person_country_lookup.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/person_country_lookup.csv'
 INTO TABLE StagingNationality
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -175,7 +186,7 @@ CREATE TABLE StagingPlayers (
     position      varchar(50)
 );
 -- jersey_num is skipped because the Players table has no jersey number column
-LOAD DATA LOCAL INFILE 'absolute path to Players.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/Players.csv'
 INTO TABLE StagingPlayers
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -191,7 +202,7 @@ CREATE TABLE StagingPlayerSeasonStats (
     penalties     int
 );
 -- The CSV's season_id column is skipped; the season is looked up below as Premier League 2024/25
-LOAD DATA LOCAL INFILE 'absolute path to PlayerSeasonStats.csv'
+LOAD DATA LOCAL INFILE '/Users/abhishekmajumdar/Documents/SQL Introduction (CSC 370)/Group project/csc-370-soccer-db/data/PlayerSeasonStats.csv'
 INTO TABLE StagingPlayerSeasonStats
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'

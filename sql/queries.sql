@@ -66,6 +66,15 @@ LEFT JOIN (
 ) active_st ON t.team_id = active_st.team_id
 WHERE active_st.team_id IS NULL;
 
+-- 7. A scores table query: Scores of all matches in the 2024/25 season with home and away team names having a goal difference of 2 or more
+SELECT f.match_id, f.utc_kickoff, t1.name AS home_team, t2.name AS away_team, s.full_time_home, s.full_time_away
+FROM Teams AS t1
+JOIN Fixtures AS f ON t1.team_id = f.home_team_id
+JOIN Teams AS t2 ON t2.team_id = f.away_team_id
+JOIN Scores AS s ON f.match_id = s.match_id
+WHERE s.full_time_home - s.full_time_away >= 2;
+
+
 -- ============================================================================
 -- Queries Using Existing Views (v_player_ages, v_standings)
 -- ============================================================================
