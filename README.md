@@ -1,6 +1,9 @@
 # Soccer-db
 Contributors: Abhishek, Marcelo, Kevin and Jawin.
 
+## Idea
+This project is built to capture the soccer league management system of Europe's top 5 soccer leagues. The Idea is to replicate the backend and database architecture of a digital soccer media tracking platform which allows users to quickly find information about the latest games, upcoming fixtures, updated league standings, match statistics, and get more information about core entities (player, coaches, teams, leagues) of the game.
+
 ## How to Run
 
 ### Requirements
@@ -51,40 +54,43 @@ If you skip this step, `seed.sql` still runs without errors, but the `PlayerSeas
 
 **Do not commit these changes.** The paths only work on your computer.
 
-### 3. Run the files in order
+### 3. Alternatively Use the mysql dump
+This method is faster if you just want the build entire database at once instead one table at a time. Run the following command from project root:
+```
+mysql -u username -p < sql/backup/soccer_project_dump.sql
+```
+Replace username with your own username (eg. root), the command asks for your mysql password.
+
+### 4. Run the files in order
 | Order | File | What it does |
 |---|---|---|
 | 1 | `sql/schema.sql` | Creates the database and all tables (drops any existing copy first) |
-| 2 | `sql/seed.sql` | Loads the data from the CSV files |
+| 2 | `sql/seed.sql` or `soccer_project_dump.sql` | Load the data either from the CSV files or the data dump |
 | 3 | `sql/views.sql` | Creates the views (`v_standings`, `v_player_ages`, `v_match_results`) |
 | 4 | `sql/queries.sql` | Runs the example queries and the `EXPLAIN ANALYZE` index comparison |
 | 5 | `sql/security.sql` | Creates roles and users, demonstrates GRANT/REVOKE and inserting/deleting through a view (run as root) |
 | 6 | `sql/transactions.sql` | Demonstrates COMMIT and ROLLBACK (run Part 2 one statement at a time) |
 
-### 4. Check the data loaded
-The end of `seed.sql` prints row counts. You should see **589** people, **562** players and **574** player season stats. If PlayerSeasonStats shows 0, the `premier_league_2024.csv` path is wrong (see step 3).
+### 5. Check the data loaded
+The end of `seed.sql` contains some verification queries. You should see **589** people, **562** players and **574** player season stats. If PlayerSeasonStats shows 0, the `premier_league_2024.csv` path could be wrong (see step 3).
 
 ### Notes
 - `security.sql`: to see the permission errors, open a second Workbench connection logged in as `view_user` (password `View123!`).
 - `transactions.sql`: Workbench stops a script at the first error, so run Part 2 one statement at a time (Ctrl+Enter) to reach the `ROLLBACK`.
-- The `Scores` table has no data yet, so `v_match_results` shows no winners.
 - `queries.sql` creates an index (`idx_standings_wins`). Running it a second time without re-running `schema.sql` gives a "duplicate key name" error.
-
-
-## Idea
-This project is built to capture the soccer league management system of Europe's top 5 soccer leagues. The Idea is to replicate the backend and database architecture of a digital soccer media tracking platform which allows users to quickly find information about the latest games, upcoming fixtures, updated league standings, match statistics, and get more information about core entities (player, coaches, teams, leagues) of the game.
 
 ## Features
 
 Finished:
 - Database schema (DDL) with all core tables, foreign keys, composite primary keys and CHECK constraints ([schema.sql](sql/schema.sql))
-- Real data from the API loaded for all tables except Scores ([seed.sql](sql/seed.sql))
+- Real data from a football API loaded for all tables (link in references) ([seed.sql](sql/seed.sql))
 - Views that calculate derived values instead of storing them: points, matches played and league position (window function), player age, match winner ([views.sql](sql/views.sql))
 - Queries covering subqueries, aggregation, outer joins and index performance with EXPLAIN ANALYZE ([queries.sql](sql/queries.sql))
 - Displaying player performance metrics like top scorers and assists ([queries.sql](sql/queries.sql))
 - Basic security: roles, GRANT/REVOKE and view-based access ([security.sql](sql/security.sql))
 - ACID transactions: COMMIT and ROLLBACK demo ([transactions.sql](sql/transactions.sql))
 - Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md))
+- A mysql dump (data backup) stored in sql/backup directory 
 
 To be Implemented:
 
@@ -136,7 +142,7 @@ Justification for missed sprint goals<br>
 - Simulate matches to see real-time updates.
 
 
-## Current sprint 2
+## Sprint 2 goals
 - Cleaned up Fixtures (removed stored winner, datetime kickoff, no duplicate fixtures) and added Scores CHECKs ✅
 - Restructured match statistics into one row per team per match (TeamMatchStatistics) ✅
 - Composite primary keys to enforce uniqueness by design (TeamMatchStatistics, PlayerSeasonStats, Standings) ✅
@@ -149,10 +155,6 @@ Justification for missed sprint goals<br>
 - Load match scores.
 - add queries that use veiws
 - acid transactions
-<<<<<<< HEAD
-- badic security
-- analysing querey algoritms
-=======
 - basic security
 - analysisng querey algoritms
 - add data dump
@@ -162,8 +164,8 @@ Justification for missed sprint goals<br>
 - ACID transactions: COMMIT and ROLLBACK demo ([transactions.sql](sql/transactions.sql)) ✅
 - Basic security: roles, GRANT/REVOKE, view-based access ([security.sql](sql/security.sql)) ✅
 - Query algorithm analysis: B+ tree I/O and query plans ([query_analysis.md](docs/query_analysis.md)) ✅
-- Data dump ⏳
-- Load match scores ❌ (not completed)
+- Data dump ✅
+- Populate scores table ✅
 
 Logging and recovery were not implemented, since they are DBMS internals rather than developer tasks (per the instructor's scope clarification).
 
@@ -188,9 +190,12 @@ Logging and recovery were not implemented, since they are DBMS internals rather 
 - **How I'd measure it:** Project-level checkable sign: I would write an automated SQL test script that intentionally injects a failing step midway through a match update and verify via SELECT that Scores, Standings, and PlayerSeasonStats show zero partial changes, while valid match payloads update all three tables consistently in a single call. For my growth I would like to implement transactional match/event ingestion in a full-stack personal project.
 
 ### Abhishek Majumdar
-- (to be added)
->>>>>>> e7c440ff5b164385a3244dbd207dec93623e5599
+- **Competency + current limitation:** The competencies I would like to build on are database security (role-based access) and performance. Right now our security.sql only has three broad roles that cover the whole database, and users connect to MySQL directly. On the performance end we only added one index and never tested how the database handles many users at once.
+- **Improvement with more time:** I would build a backend API for this database with a better UI for viewing the tables, so users go through the API instead of logging into MySQL. To improve performance, I would add indexes on non-key columns we often filter or sort by (like goals in PlayerSeasonStats and points in Standings) and cache common results like standings in the API. I would also add more granular restrictions, like column-level grants and views for each role, so each user can only reach the data they need.
+- **Connected course/experience:** SENG 426 (Software Quality Engineering) connects to this because it covers topics like server availability and load/performance testing.
+- **How I'd measure it:** I would run EXPLAIN ANALYZE on our queries before and after adding indexes and compare the times, and load test the API with a tool like Apache Jmeter to check response times. For security, I would write a test script that logs in as each user, tries actions they should not be allowed to do, and checks that each one gets a permission denied error.
 
 ## References
 - Took inspiration from a similar project implementing a [Football League Management System](https://github.com/kaimg/Sports-League-Management-System)
+- API data from [API-Football](https://www.api-football.com/documentation-v3)
 - Football data European Top 5 Leagues from [Kaggle](https://www.kaggle.com/datasets/kamrangayibov/football-data-european-top-5-leagues)

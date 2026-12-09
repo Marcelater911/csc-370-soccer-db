@@ -134,3 +134,10 @@ VALUES
 (1000, 'Invalid Test Team', 2);
 
 -- Expected: MySQL rejects the INSERT because of WITH CHECK OPTION.
+
+-- Clean up: Remove all test teams if they were inserted (in case the previous INSERT succeeded)
+DELETE FROM v_premier_league_teams
+WHERE team_id = 1000;
+
+DELETE FROM v_premier_league_teams
+WHERE team_id = 999;
