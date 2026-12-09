@@ -72,7 +72,7 @@ Replace username with your own username (eg. root), the command asks for your my
 | 6 | `sql/transactions.sql` | Demonstrates COMMIT and ROLLBACK (run Part 2 one statement at a time) |
 
 ### 5. Check the data loaded
-The end of `seed.sql` contains some verification queries. You should see **589** people, **562** players and **574** player season stats. If PlayerSeasonStats shows 0, the `premier_league_2024.csv` path could be wrong (see step 3).
+The end of `seed.sql` contains some verification queries. You should see **589** people, **562** players and **574** player season stats. If PlayerSeasonStats shows 0, the `premier_league_2024.csv` path could be wrong (see section 2, Step 3).
 
 ### Notes
 - `security.sql`: to see the permission errors, open a second Workbench connection logged in as `view_user` (password `View123!`).
@@ -127,11 +127,10 @@ CREATE TABLE Fixtures (
 - Finalized all relationships using foreign keys between every entity. ✅
 - Identified every instance of a BCNF Violation and Normalized the database ✅
 
-Justification for missed sprint goals<br>
+Justification for missed sprint goals (both completed in a later sprint)<br>
 
 - Many changes occured in terms of requirements, data representation and data types while establishing relations in the ERD diagram leading to last minute schema changes. Which is why instead of rushing the critical design phase, we left some of relations to be identified and completed for the next sprint.
 - One such Violation is the ```team_id``` -> ``league_id`` relation, since every table belongs to exactly one league which is enforced in Teams table it is redundant for any other table to reference the ```league_id``` by itself. If the table is referencing a team, the league name can then be obtained by the team itself.
-
 
 ## Next Sprint planning (previous sprint)
 - Finish any previously missed sprint goals.
